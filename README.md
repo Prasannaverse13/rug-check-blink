@@ -37,6 +37,7 @@ Scoring is in `src/lib/rug.ts`. It uses:
 | `/onchain/networks/solana/tokens/{mint}/info` | mint authority, freeze authority, GT Score, honeypot flag, holders, dev holding |
 | `/onchain/networks/solana/tokens/{mint}` (with top pools) | liquidity, pool age, buys and sells |
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | top 10 share and largest holder |
+| `/onchain/search/pools` and `/onchain/networks/solana/tokens/multi/{mints}` | token search box |
 
 Points come off a score of 100 for each red flag. Below 50 or a honeypot flag is danger. Below 75 is caution. The score is this app's own calculation. It is not a CoinGecko metric.
 
@@ -47,6 +48,34 @@ Scores and verdicts shown in the app are this app's own calculation. They are no
 - **Solana Actions and Blinks**: `/actions.json` maps routes. `GET /api/actions/check/{mint}` returns the Action. `POST` returns a Jupiter swap transaction for the user's wallet to sign, and only if the token passed the check.
 - Sign in with Sign In With Solana, checked on the server.
 - Safety checks read Solana token authorities and holder data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["User in browser"] -->|"Sign in with MetaMask"| W["MetaMask Solana wallet"]
+  U --> API["Next.js server routes"]
+  API --> R["rug.ts score"]
+  R -->|"token info, pools, holders"| CG["CoinGecko API"]
+  R --> API
+  API --> SH["Share page and image card"]
+  X["X or any Blink client"] -->|"GET Action"| ACT["/api/actions/check/mint"]
+  ACT --> R
+  X -->|"POST Buy"| ACT
+  ACT -->|"if token passed"| J["Jupiter API"]
+  J -->|"unsigned swap tx"| X
+  X -->|"wallet signs"| S["Solana"]
+```
+
+## Integration details
+
+| Integration | What it does here | Where in code |
+|---|---|---|
+| CoinGecko API | Token info, pools and holders for the score | `src/lib/cg.ts`, `src/lib/rug.ts` |
+| Solana Actions and Blinks | Share a scan as an Action. Buttons for Buy | `src/lib/actions.ts`, `src/app/actions.json/route.ts`, `src/app/api/actions/check/[mint]/route.ts` |
+| Jupiter API | One quote and the unsigned swap transaction for Buy. Blocked when the verdict is danger | `src/lib/jupiter.ts`, `src/app/api/actions/check/[mint]/route.ts` |
+| MetaMask Connect Solana | Sign in on the web app | `src/components/WalletProvider.tsx` |
+| Share page and image | Public result page and social card | `src/app/s/[mint]/page.tsx`, `src/app/api/og/[mint]/route.tsx` |
 
 ## Judging criteria map
 
