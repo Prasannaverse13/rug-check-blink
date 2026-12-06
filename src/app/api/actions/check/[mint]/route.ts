@@ -1,4 +1,4 @@
-import { scanToken } from "@/lib/rug";
+import { scanToken, TokenNotFoundError } from "@/lib/rug";
 import { ACTION_HEADERS, json } from "@/lib/actions";
 import { appOrigin } from "@/lib/origin";
 import { isMint } from "@/lib/format";
@@ -44,6 +44,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ mint: string }>
       },
     });
   } catch (e: any) {
+    if (e instanceof TokenNotFoundError) {
+      return json({ type: "action", icon: `${origin}/api/og/${mint}?s=sq`, title: "Token not found", description: "CoinGecko has no data for this mint yet. Check the address and try again. Nothing here is a verdict on the token.", label: "Not found", disabled: true, error: { message: "CoinGecko has no data for this token." } });
+    }
     return json({ type: "action", icon: `${origin}/api/og/${mint}?s=sq`, title: "Rug check unavailable", description: String(e?.message || e).slice(0, 200), label: "Unavailable", disabled: true, error: { message: "Could not read CoinGecko data." } });
   }
 }

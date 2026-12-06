@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ mint: string 
         <div className="win" style={{ minHeight: 0 }}>
           <div className="win-bar"><div className="lights" aria-hidden><i /><i /><i /></div><div className="t">rug-check.exe</div></div>
           <div className="win-body">
-            {!r || !L ? <div className="empty">No data for this token.</div> : (
+            {!r || !L ? <div className="empty">CoinGecko has no data for this token yet. Check the mint address and try again.</div> : (
               <>
                 <span className="serial">SHARED SCAN / SOLANA / {r.symbol}</span>
                 <div className="result">

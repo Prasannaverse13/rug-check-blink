@@ -18,6 +18,9 @@
 ![Danger verdict](docs/screens/danger-scene.png)
 ![Blinks](docs/screens/blinks.png)
 
+**Demo mint (works live):** Bonk, `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`
+Try it: [share page](https://rug-check-blink.vercel.app/s/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263) · [Action JSON](https://rug-check-blink.vercel.app/api/actions/check/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)
+
 ## What it does
 
 - **Scan**: paste a token mint and get a safety score from 0 to 100 and a verdict: ok, caution or danger. Every check shows its reason.
@@ -79,10 +82,16 @@ flowchart LR
 | Share page and image | Public result page and social card | `src/app/s/[mint]/page.tsx`, `src/app/api/og/[mint]/route.tsx` |
 
 ## Proof it works
-- Live app, open it in any browser: https://rug-check-blink.vercel.app
-- Demo video with the real product running on live CoinGecko data: https://youtu.be/zQS8HKN9YCM
-- Screenshots above are taken from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
-- No real signed transaction is shown yet. See Known limits.
+
+Every entry below was checked on 6 Dec 2026.
+
+- Live app: https://rug-check-blink.vercel.app. Checked on 6 Dec 2026.
+- Demo video with the real product running on live CoinGecko data: https://youtu.be/zQS8HKN9YCM. Checked on 6 Dec 2026.
+- Public Action URL (Bonk, returns the live rug check card): https://rug-check-blink.vercel.app/api/actions/check/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263. Checked on 6 Dec 2026. It returned "Rug check Bonk: LOOKS OK (94/100)" with Buy buttons.
+- Public share page: https://rug-check-blink.vercel.app/s/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263. Checked on 6 Dec 2026.
+- A token CoinGecko has no data for (for example a mistyped mint) shows "Token not found" on the Action and share page, not an error. Checked locally on 6 Dec 2026.
+- Signed Buy or blocked Buy transaction: BUY_TX_URL (placeholder, to be filled with a Solana explorer link before submission).
+- Screenshots above come from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
 
 ## Judging criteria map
 
@@ -96,7 +105,7 @@ flowchart LR
 
 ## What we built during the hackathon
 
-This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date.
+Built during the event window (1 to 15 Dec 2026), published to GitHub on 6 Dec 2026.
 
 ## Run it
 
@@ -121,7 +130,7 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 | `COINGECKO_API_KEY` | CoinGecko API key (server only) |
 | `COINGECKO_API_PLAN` | `pro` or `demo`. Empty means the public keyless API |
 | `SESSION_SECRET` | Long random string that signs the session cookie. Make one with `openssl rand -hex 32` |
-| `APP_URL` | Public URL of the app. Default `http://localhost:3000`. Set it to the live URL on deploy |
+| `APP_URL` | Public URL of the app, e.g. `https://rug-check-blink.vercel.app`. All share and Action links use it. In production the app never builds a localhost link: if it is empty or points at localhost, links use the Vercel production domain |
 | `JUPITER_API_URL` | Default `https://lite-api.jup.ag` |
 | `JUPITER_API_KEY` | Optional keyed Jupiter tier |
 
@@ -129,10 +138,18 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 ## Known limits
 
 - Blinks only unfurl on X and other clients that support Actions for registered domains.
-- The Buy transaction was not signed with a real wallet yet.
+- The Buy transaction was not signed with a real wallet yet. See Proof.
+- Screenshots `docs/screens/scan-result.png` and `docs/screens/blinks.png` were taken on localhost and show `localhost:3000` links. They are being retaken on the live domain.
+- `docs/screens/danger-scene.png` shows the full screen danger view labeled BONK with a score of 21. This does not match live data: on 6 Dec 2026 the live app scores Bonk 94 (looks OK). The screenshot is being replaced with a token that really scores as danger.
 - A good score is not a promise. Some rugs pass every check CoinGecko can see.
 - MetaMask sign in was not tested by hand on this app yet.
 
 ## Data and license
 
 Data provided by [CoinGecko API](https://www.coingecko.com/en/api). MIT license, see `LICENSE`.
+
+## Team
+
+| | |
+|---|---|
+| Prasannaram | GitHub [Prasannaverse13](https://github.com/Prasannaverse13) · X [@_iamrpr_](https://x.com/_iamrpr_) |

@@ -1,6 +1,14 @@
 // Rug Check: Rug Check Blink's own safety score from CoinGecko onchain data. Not a CoinGecko metric.
 import "server-only";
-import { tokenInfo, tokenWithPools, topHolders, n } from "@/lib/cg";
+import { tokenInfo, tokenWithPools, topHolders, n, CgError } from "@/lib/cg";
+
+/** Thrown when CoinGecko has no record of the mint (404). Callers show a friendly message instead of an error. */
+export class TokenNotFoundError extends Error {
+  constructor(public mint: string) {
+    super("CoinGecko has no data for this token. Check the mint address, or try a token with a pool on Solana.");
+    this.name = "TokenNotFoundError";
+  }
+}
 
 export type Check = { id: string; label: string; status: "pass" | "warn" | "fail" | "info"; detail: string; points: number };
 export type RugReport = {
@@ -23,14 +31,16 @@ const usd = (v: number | null) => (v === null ? "n/a" : "$" + Intl.NumberFormat(
 
 export async function scanToken(mint: string): Promise<RugReport> {
   const gaps: string[] = [];
+  let notFound = 0;
   const safe = async <T,>(label: string, fn: () => Promise<T>): Promise<T | null> => {
-    try { return await fn(); } catch (e: any) { gaps.push(`${label}: ${String(e?.message || e).slice(0, 120)}`); return null; }
+    try { return await fn(); } catch (e: any) { if (e instanceof CgError && e.status === 404) notFound++; gaps.push(`${label}: ${String(e?.message || e).slice(0, 120)}`); return null; }
   };
   const [info, market, holders] = await Promise.all([
     safe("token info", () => tokenInfo(mint)),
     safe("token market", () => tokenWithPools(mint)),
     safe("top holders", () => topHolders(mint, 10)),
   ]);
+  if (!info && !market && notFound > 0) throw new TokenNotFoundError(mint);
   if (!info && !market) throw new Error(gaps[0] || "CoinGecko has no data for this token.");
 
   const checks: Check[] = [];

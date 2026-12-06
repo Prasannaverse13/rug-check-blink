@@ -1,5 +1,5 @@
 import { requireSession } from "@/lib/session";
-import { scanToken } from "@/lib/rug";
+import { scanToken, TokenNotFoundError } from "@/lib/rug";
 import { isMint } from "@/lib/format";
 import { appOrigin } from "@/lib/origin";
 
@@ -25,6 +25,7 @@ export async function GET(req: Request) {
       },
     });
   } catch (e: any) {
+    if (e instanceof TokenNotFoundError) return Response.json({ error: e.message, notFound: true }, { status: 404 });
     return Response.json({ error: String(e?.message || e) }, { status: 502 });
   }
 }
