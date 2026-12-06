@@ -1,0 +1,102 @@
+# Rug Check Blink
+
+> Rug Check Blink helps anyone check a Solana token for rug risk and share the result as a Blink, using CoinGecko onchain data.
+
+**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Consumer Apps**
+
+| | |
+|---|---|
+| Live app | TODO add Vercel link |
+| Demo video (3 min) | TODO add YouTube or Loom link |
+| Repo | TODO add GitHub link |
+
+## Screenshots
+
+![Sign in](docs/screens/signin.png)
+![Scan result](docs/screens/scan-result.png)
+![Danger verdict](docs/screens/danger-scene.png)
+![Blinks](docs/screens/blinks.png)
+
+## What it does
+
+- **Scan**: paste a token mint and get a safety score from 0 to 100 and a verdict: ok, caution or danger. Every check shows its reason.
+- **Share as a Blink**: each scan has a share page `/s/{mint}`, a social image `/api/og/{mint}` and a Solana Action at `/api/actions/check/{mint}`.
+- **Buy from the Blink**: the Action offers Buy buttons for set SOL amounts and a custom amount. If the token fails the check the buy is turned off and the Action says Blocked.
+- History of your scans and a Blinks page with ready to share links.
+
+Sign in is MetaMask only (MetaMask Connect Solana). The wallet signs a Sign In With Solana message and the server checks it. Every dashboard has a **Disconnect wallet** button.
+
+## How Coingecko API is used
+
+All CoinGecko calls run on the server in `src/lib/cg.ts`. The key never reaches the browser. The client has an in memory cache and merges duplicate requests. Pro, demo and keyless public base URLs are chosen by `COINGECKO_API_PLAN`.
+
+Scoring is in `src/lib/rug.ts`. It uses:
+
+| Endpoint | Used for |
+|---|---|
+| `/onchain/networks/solana/tokens/{mint}/info` | mint authority, freeze authority, GT Score, honeypot flag, holders, dev holding |
+| `/onchain/networks/solana/tokens/{mint}` (with top pools) | liquidity, pool age, buys and sells |
+| `/onchain/networks/solana/tokens/{mint}/top_holders` | top 10 share and largest holder |
+
+Points come off a score of 100 for each red flag. Below 50 or a honeypot flag is danger. Below 75 is caution. The score is this app's own calculation. It is not a CoinGecko metric.
+
+Scores and verdicts shown in the app are this app's own calculation. They are not CoinGecko fields. CoinGecko attribution shows next to the data.
+
+## How Solana is used
+
+- **Solana Actions and Blinks**: `/actions.json` maps routes. `GET /api/actions/check/{mint}` returns the Action. `POST` returns a Jupiter swap transaction for the user's wallet to sign, and only if the token passed the check.
+- Sign in with Sign In With Solana, checked on the server.
+- Safety checks read Solana token authorities and holder data.
+
+## Judging criteria map
+
+| Criterion | How this project meets it |
+|---|---|
+| Usefulness | Anyone can check a token in seconds and send the verdict to a friend before they buy. |
+| Coingecko data at work | The score is built from CoinGecko token info, pools and holders. |
+| Execution | The Action refuses to build a buy for a token that failed the check. |
+| Solana integration | A real Solana Action and Blink with a Jupiter transaction the wallet signs. |
+| Design and demo | A clear verdict screen and a share card. Demo video link above. |
+
+## What we built during the hackathon
+
+This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date. TODO confirm the first commit date matches.
+
+## Run it
+
+Needs Node 20 or newer and a CoinGecko API key.
+
+```bash
+git clone TODO-repo-url
+cd rug-check-blink
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
+```
+
+Open the app and sign in with MetaMask (the Solana account). Check types with `npm run typecheck`. Production: `npm run build && npm start`. It deploys to Vercel as a normal Next.js app. Set the same variables in the host.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.example` file has no real keys.
+
+| Variable | Purpose |
+|---|---|
+| `COINGECKO_API_KEY` | CoinGecko API key (server only) |
+| `COINGECKO_API_PLAN` | `pro` or `demo`. Empty means the public keyless API |
+| `SESSION_SECRET` | Long random string that signs the session cookie. Make one with `openssl rand -hex 32` |
+| `APP_URL` | Public URL of the app. Default `http://localhost:3000`. Set it to the live URL on deploy |
+| `JUPITER_API_URL` | Default `https://lite-api.jup.ag` |
+| `JUPITER_API_KEY` | Optional keyed Jupiter tier |
+
+
+## Known limits
+
+- Blinks only unfurl on X and other clients that support Actions for registered domains. TODO register the domain if you want that on the live app.
+- The Buy transaction was not signed with a real wallet yet. TODO test.
+- A good score is not a promise. Some rugs pass every check CoinGecko can see.
+- MetaMask sign in was not tested by hand on this app yet. TODO test.
+
+## Data and license
+
+Data provided by [CoinGecko API](https://www.coingecko.com/en/api). MIT license, see `LICENSE`.
