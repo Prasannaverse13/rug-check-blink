@@ -2,13 +2,14 @@
 
 > Rug Check Blink helps anyone check a Solana token for rug risk and share the result as a Blink, using CoinGecko onchain data.
 
-**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Consumer Apps**
+**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Consumer Apps**  
+**Built with:** CoinGecko API (onchain), Solana Actions and Blinks, Jupiter, MetaMask Connect Solana, Next.js
 
 | | |
 |---|---|
-| Live app | TODO add Vercel link |
-| Demo video (3 min) | TODO add YouTube or Loom link |
-| Repo | TODO add GitHub link |
+| Live app | [rug-check-blink.vercel.app](https://rug-check-blink.vercel.app) |
+| Demo video (2 min) | [https://youtu.be/zQS8HKN9YCM](https://youtu.be/zQS8HKN9YCM) |
+| Repo | [github.com/Prasannaverse13/rug-check-blink](https://github.com/Prasannaverse13/rug-check-blink) |
 
 ## Screenshots
 
@@ -77,6 +78,12 @@ flowchart LR
 | MetaMask Connect Solana | Sign in on the web app | `src/components/WalletProvider.tsx` |
 | Share page and image | Public result page and social card | `src/app/s/[mint]/page.tsx`, `src/app/api/og/[mint]/route.tsx` |
 
+## Proof it works
+- Live app, open it in any browser: https://rug-check-blink.vercel.app
+- Demo video with the real product running on live CoinGecko data: https://youtu.be/zQS8HKN9YCM
+- Screenshots above are taken from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
+- No real signed transaction is shown yet. See Known limits.
+
 ## Judging criteria map
 
 | Criterion | How this project meets it |
@@ -89,14 +96,14 @@ flowchart LR
 
 ## What we built during the hackathon
 
-This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date. TODO confirm the first commit date matches.
+This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date.
 
 ## Run it
 
 Needs Node 20 or newer and a CoinGecko API key.
 
 ```bash
-git clone TODO-repo-url
+git clone https://github.com/Prasannaverse13/rug-check-blink.git
 cd rug-check-blink
 npm install
 cp .env.example .env.local   # then fill in the values
@@ -121,10 +128,10 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 
 ## Known limits
 
-- Blinks only unfurl on X and other clients that support Actions for registered domains. TODO register the domain if you want that on the live app.
-- The Buy transaction was not signed with a real wallet yet. TODO test.
+- Blinks only unfurl on X and other clients that support Actions for registered domains.
+- The Buy transaction was not signed with a real wallet yet.
 - A good score is not a promise. Some rugs pass every check CoinGecko can see.
-- MetaMask sign in was not tested by hand on this app yet. TODO test.
+- MetaMask sign in was not tested by hand on this app yet.
 
 ## Data and license
 
